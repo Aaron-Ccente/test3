@@ -1,10 +1,12 @@
 import { useState } from "react";
+import { article } from "../api/article";
 
-function EditArticle({ id, name, description }) {
-  const [article, setArticle] = useState({
-    id: id,
-    name: name,
-    description: description,
+function EditArticle({ info, updateVoid, view }) {
+  const { data } = info;
+  const [articleData, setArticle] = useState({
+    id: data.id,
+    name: data.name,
+    description: data.description,
   });
 
   const handleChange = (e) => {
@@ -12,34 +14,77 @@ function EditArticle({ id, name, description }) {
     setArticle((prev) => ({ ...prev, [name]: value }));
   };
 
+  const handleCancelChanges = () => {
+    updateVoid({
+      open: !view,
+      data: { id: "", name: "", description: "" },
+      updateComponent: false,
+    });
+  };
+
+  const handleSubmit = async (e) =>{
+    try {
+    e.preventDefault();
+    const response = await article.editArticle(articleData);
+      if(response.success){
+        updateVoid({
+        open: !view,
+        data: { id: "", name: "", description: "" },
+        updateComponent: true,
+    });
+      }
+    } catch (error) {
+      console.log(error)
+    }
+  }
+
   return (
-    <form className="absolute top-0 left-0 -translate-x-1/2 -translate-y-1/2">
-      <label>Id: </label>
-      <input
-        type="text"
-        id="id"
-        name="id"
-        value={article.id}
-        onChange={() => handleChange()}
-      />
-      <label>Name: </label>
-      <input
-        type="text"
-        id="name"
-        name="name"
-        value={article.name}
-        onChange={() => handleChange()}
-      />
-      <label>Description: </label>
-      <input
-        type="text"
-        id="description"
-        name="description"
-        value={article.description}
-        onChange={() => handleChange()}
-      />
-      <button type="submit">Confirmar</button>
-      <button type="button">Cancelar</button>
+    <form className="absolute bg-black/40 min-h-screen w-full grid place-items-center" onSubmit={handleSubmit}>
+      <div className="flex flex-col bg-white/90 rounded-2xl px-8 py-6 text-black text-center">
+        <strong><p>Modal para editar un articulo</p></strong>
+        <div className="flex">
+          <label htmlFor="id">Id: </label>
+          <input
+            type="text"
+            id="id"
+            name="id"
+            value={articleData.id}
+            onChange={handleChange}
+          />
+        </div>
+        <div className="flex">
+          <label>Name: </label>
+          <input
+            type="text"
+            id="name"
+            name="name"
+            value={articleData.name}
+            onChange={handleChange}
+          />
+        </div>
+        <div className="flex">
+          <label>Description: </label>
+          <input
+            type="text"
+            id="description"
+            name="description"
+            value={articleData.description}
+            onChange={handleChange}
+          />
+        </div>
+        <div>
+          <button type="submit" className="cursor-pointer boton boton-primary">
+            Confirmar
+          </button>
+          <button
+            type="button"
+            onClick={handleCancelChanges}
+            className="cursor-pointer boton boton-secondary"
+          >
+            Cancelar
+          </button>
+        </div>
+      </div>
     </form>
   );
 }
